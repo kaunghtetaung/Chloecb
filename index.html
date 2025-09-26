@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cashbook - ChloeProject</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f0f9ff',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+    <!-- Login Screen -->
+    <div id="login-screen" class="min-h-screen flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md border border-gray-100">
+            <div class="text-center mb-8">
+                <h1 class="text-3xl font-bold text-gray-800 mb-2">💰 Cashbook</h1>
+                <p class="text-gray-600">Secure Login Required</p>
+            </div>
+
+            <form id="login-form" class="space-y-6">
+                <div class="space-y-2">
+                    <label for="login-username" class="block text-sm font-medium text-gray-700">Username</label>
+                    <input type="text" id="login-username" required
+                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                           placeholder="Enter username">
+                </div>
+
+                <div class="space-y-2">
+                    <label for="login-password" class="block text-sm font-medium text-gray-700">Password</label>
+                    <input type="password" id="login-password" required
+                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                           placeholder="Enter password">
+                </div>
+
+                <button type="submit"
+                        class="w-full px-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold rounded-lg hover:from-blue-700 hover:to-purple-700 focus:ring-2 focus:ring-blue-500 transition-all duration-200 transform hover:scale-105">
+                    Login
+                </button>
+            </form>
+
+            <div class="mt-6 p-4 bg-gray-50 rounded-lg border border-gray-200">
+                <h3 class="text-sm font-medium text-gray-700 mb-2">First Time Setup:</h3>
+                <p class="text-xs text-gray-600 mb-3">Create your credentials on first login. These will be saved securely.</p>
+                <div class="text-xs text-gray-500">
+                    <p><strong>Tip:</strong> Choose a strong password to protect your financial data.</p>
+                </div>
+            </div>
+
+            <div id="login-error" class="mt-4 p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm hidden">
+                Invalid username or password. Please try again.
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Cashbook App -->
+    <div id="cashbook-app" class="container mx-auto p-4 max-w-7xl hidden">
+        <!-- Dashboard View -->
+        <div id="dashboard-view">
+            <!-- Header -->
+            <div class="bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-2xl shadow-xl mb-6 p-8">
+                <div class="flex justify-between items-center">
+                    <div class="text-center flex-1">
+                        <h1 class="text-4xl font-bold mb-2">💰 Cashbook</h1>
+                        <p class="text-blue-100 text-lg">Track your income and expenses</p>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <span class="text-blue-100 text-sm">Welcome, <span id="current-user" class="font-semibold"></span></span>
+                        <button onclick="logout()"
+                                class="px-4 py-2 bg-white/20 backdrop-blur text-white rounded-lg hover:bg-white/30 transition-all duration-200 text-sm font-medium">
+                            Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Summary Section -->
+            <div id="summary-container" class="mb-8">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-white rounded-xl shadow-lg p-6 text-center border border-gray-100">
+                        <h3 class="text-gray-600 text-sm font-medium mb-2">TOTAL INCOME</h3>
+                        <div class="text-3xl font-bold text-green-600" id="total-income">$0.00</div>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-lg p-6 text-center border border-gray-100">
+                        <h3 class="text-gray-600 text-sm font-medium mb-2">TOTAL EXPENSES</h3>
+                        <div class="text-3xl font-bold text-red-600" id="total-expense">$0.00</div>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-lg p-6 text-center border border-gray-100">
+                        <h3 class="text-gray-600 text-sm font-medium mb-2">BALANCE</h3>
+                        <div class="text-3xl font-bold text-blue-600" id="balance">$0.00</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="mb-8 flex flex-col sm:flex-row gap-4 justify-center">
+                <button onclick="openModal()"
+                        class="px-8 py-4 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold rounded-xl hover:from-blue-700 hover:to-purple-700 focus:ring-2 focus:ring-blue-500 transition-all duration-200 transform hover:scale-105 shadow-lg">
+                    ➕ Add New Transaction
+                </button>
+                <button onclick="showTransactionHistory()"
+                        class="px-8 py-4 bg-gradient-to-r from-green-600 to-teal-600 text-white font-semibold rounded-xl hover:from-green-700 hover:to-teal-700 focus:ring-2 focus:ring-green-500 transition-all duration-200 transform hover:scale-105 shadow-lg">
+                    📊 View Transactions
+                </button>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="bg-white rounded-2xl shadow-xl p-8 border border-gray-100">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">Quick Overview</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="text-center p-6 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl border border-blue-200">
+                        <div class="text-3xl mb-2">📈</div>
+                        <h3 class="text-lg font-semibold text-gray-800 mb-2">Total Transactions</h3>
+                        <div class="text-2xl font-bold text-blue-600" id="total-transactions">0</div>
+                    </div>
+                    <div class="text-center p-6 bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl border border-green-200">
+                        <div class="text-3xl mb-2">💰</div>
+                        <h3 class="text-lg font-semibold text-gray-800 mb-2">This Month</h3>
+                        <div class="text-2xl font-bold text-green-600" id="month-balance">$0.00</div>
+                    </div>
+                    <div class="text-center p-6 bg-gradient-to-br from-purple-50 to-pink-50 rounded-xl border border-purple-200">
+                        <div class="text-3xl mb-2">📅</div>
+                        <h3 class="text-lg font-semibold text-gray-800 mb-2">Last Transaction</h3>
+                        <div class="text-sm font-medium text-purple-600" id="last-transaction">None yet</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Transaction History View -->
+        <div id="transaction-view" class="hidden">
+            <!-- Header with Back Button -->
+            <div class="bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-2xl shadow-xl mb-6 p-8">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <button onclick="showDashboard()"
+                                class="px-4 py-2 bg-white/20 backdrop-blur text-white rounded-lg hover:bg-white/30 transition-all duration-200 text-sm font-medium flex items-center space-x-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                            </svg>
+                            <span>Back to Dashboard</span>
+                        </button>
+                        <div>
+                            <h1 class="text-3xl font-bold">📊 Transaction History</h1>
+                            <p class="text-blue-100">Manage your financial records</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <span class="text-blue-100 text-sm">Welcome, <span id="current-user-transactions" class="font-semibold"></span></span>
+                        <button onclick="logout()"
+                                class="px-4 py-2 bg-white/20 backdrop-blur text-white rounded-lg hover:bg-white/30 transition-all duration-200 text-sm font-medium">
+                            Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add Transaction Button in Transactions View -->
+            <div class="mb-6 flex justify-between items-center">
+                <h2 class="text-2xl font-bold text-gray-800">All Transactions</h2>
+                <div class="flex gap-3">
+                    <button onclick="printTransactions()"
+                            class="px-6 py-3 bg-gradient-to-r from-gray-600 to-gray-700 text-white font-semibold rounded-lg hover:from-gray-700 hover:to-gray-800 focus:ring-2 focus:ring-gray-500 transition-all duration-200 transform hover:scale-105 shadow-lg">
+                        🖨️ Print
+                    </button>
+                    <button onclick="openModal()"
+                            class="px-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold rounded-lg hover:from-blue-700 hover:to-purple-700 focus:ring-2 focus:ring-blue-500 transition-all duration-200 transform hover:scale-105 shadow-lg">
+                        ➕ Add Transaction
+                    </button>
+                </div>
+            </div>
+
+            <!-- Transaction History -->
+            <div class="bg-white rounded-2xl shadow-xl p-8 border border-gray-100">
+                <!-- Filters -->
+                <div class="mb-6 flex flex-wrap gap-4 items-end">
+                    <div class="space-y-2 min-w-48">
+                        <label for="filter-category" class="block text-sm font-medium text-gray-700">Filter by Category:</label>
+                        <select id="filter-category"
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors">
+                            <option value="">All Categories</option>
+                            <option value="Food & Dining">Food & Dining</option>
+                            <option value="Transportation">Transportation</option>
+                            <option value="Shopping">Shopping</option>
+                            <option value="Entertainment">Entertainment</option>
+                            <option value="Bills & Utilities">Bills & Utilities</option>
+                            <option value="Healthcare">Healthcare</option>
+                            <option value="Education">Education</option>
+                            <option value="Travel">Travel</option>
+                            <option value="Salary">Salary</option>
+                            <option value="Business">Business</option>
+                            <option value="Investment">Investment</option>
+                            <option value="Gift">Gift</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="space-y-2 min-w-40">
+                        <label for="filter-type" class="block text-sm font-medium text-gray-700">Filter by Type:</label>
+                        <select id="filter-type"
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors">
+                            <option value="">All Types</option>
+                            <option value="income">Income</option>
+                            <option value="expense">Expense</option>
+                        </select>
+                    </div>
+
+                    <button onclick="clearFilters()"
+                            class="px-6 py-3 bg-gray-500 text-white font-medium rounded-lg hover:bg-gray-600 focus:ring-2 focus:ring-gray-400 transition-all duration-200">
+                        Clear Filters
+                    </button>
+                </div>
+
+                <!-- Table -->
+                <div class="overflow-x-auto rounded-xl border border-gray-200">
+                    <table class="w-full">
+                        <thead class="bg-gradient-to-r from-blue-600 to-purple-600 text-white">
+                            <tr>
+                                <th class="px-6 py-4 text-left text-sm font-semibold">Date</th>
+                                <th class="px-6 py-4 text-left text-sm font-semibold">Type</th>
+                                <th class="px-6 py-4 text-left text-sm font-semibold">Category</th>
+                                <th class="px-6 py-4 text-left text-sm font-semibold">Person</th>
+                                <th class="px-6 py-4 text-left text-sm font-semibold">Description</th>
+                                <th class="px-6 py-4 text-left text-sm font-semibold">Currency</th>
+                                <th class="px-6 py-4 text-left text-sm font-semibold">Amount</th>
+                                <th class="px-6 py-4 text-left text-sm font-semibold">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transactions-body" class="bg-white divide-y divide-gray-200">
+                            <tr class="no-transactions">
+                                <td colspan="8" class="px-6 py-12 text-center text-gray-500 italic">
+                                    No transactions yet. Add your first transaction above!
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Transaction Modal -->
+    <div id="transaction-modal" class="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <!-- Modal Header -->
+            <div class="flex justify-between items-center p-6 border-b border-gray-200">
+                <h2 class="text-2xl font-bold text-gray-800">Add New Transaction</h2>
+                <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600 transition-colors">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-6">
+                <form id="transaction-form" class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="space-y-2">
+                            <label for="date" class="block text-sm font-medium text-gray-700">Date</label>
+                            <input type="date" id="date" required
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors">
+                        </div>
+
+                        <div class="space-y-2">
+                            <label for="type" class="block text-sm font-medium text-gray-700">Type</label>
+                            <select id="type" required
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors">
+                                <option value="">Select Type</option>
+                                <option value="income">Income</option>
+                                <option value="expense">Expense</option>
+                            </select>
+                        </div>
+
+                        <div class="space-y-2">
+                            <label for="currency" class="block text-sm font-medium text-gray-700">Currency</label>
+                            <select id="currency" required
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors">
+                                <option value="USD">USD ($)</option>
+                                <option value="MMK">Myanmar Kyat (Ks)</option>
+                                <option value="THB">Thai Baht (฿)</option>
+                            </select>
+                        </div>
+
+                        <div class="space-y-2">
+                            <label for="category" class="block text-sm font-medium text-gray-700">Category</label>
+                            <select id="category" required
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors">
+                                <option value="">Select Category</option>
+                                <option value="Food & Dining">Food & Dining</option>
+                                <option value="Transportation">Transportation</option>
+                                <option value="Shopping">Shopping</option>
+                                <option value="Entertainment">Entertainment</option>
+                                <option value="Bills & Utilities">Bills & Utilities</option>
+                                <option value="Healthcare">Healthcare</option>
+                                <option value="Education">Education</option>
+                                <option value="Travel">Travel</option>
+                                <option value="Salary">Salary</option>
+                                <option value="Business">Business</option>
+                                <option value="Investment">Investment</option>
+                                <option value="Gift">Gift</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+
+                        <div class="space-y-2">
+                            <label for="amount" class="block text-sm font-medium text-gray-700">Amount</label>
+                            <input type="number" id="amount" step="0.01" min="0" required
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                                   placeholder="0.00">
+                        </div>
+
+                        <div class="space-y-2">
+                            <label for="person" class="block text-sm font-medium text-gray-700">Person/Sub-Account</label>
+                            <input type="text" id="person" required
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                                   placeholder="Enter person name or sub-account">
+                        </div>
+
+                        <div class="space-y-2">
+                            <label for="description" class="block text-sm font-medium text-gray-700">Description</label>
+                            <input type="text" id="description" required
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                                   placeholder="Enter description">
+                        </div>
+                    </div>
+
+                    <!-- Modal Footer -->
+                    <div class="flex justify-end space-x-4 pt-6 border-t border-gray-200">
+                        <button type="button" onclick="closeModal()"
+                                class="px-6 py-3 bg-gray-500 text-white font-medium rounded-lg hover:bg-gray-600 focus:ring-2 focus:ring-gray-400 transition-all duration-200">
+                            Cancel
+                        </button>
+                        <button type="submit"
+                                class="px-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold rounded-lg hover:from-blue-700 hover:to-purple-700 focus:ring-2 focus:ring-blue-500 transition-all duration-200 transform hover:scale-105">
+                            Add Transaction
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Print View -->
+    <div id="print-view" class="hidden">
+        <style>
+            @media print {
+                body * {
+                    visibility: hidden;
+                }
+                #print-view, #print-view * {
+                    visibility: visible;
+                }
+                #print-view {
+                    position: absolute;
+                    left: 0;
+                    top: 0;
+                    width: 100%;
+                }
+                .no-print {
+                    display: none !important;
+                }
+            }
+        </style>
+
+        <div class="p-6">
+            <!-- Print Header -->
+            <div class="text-center mb-6 border-b-2 border-gray-300 pb-4">
+                <h1 class="text-2xl font-bold">💰 Cashbook - Transaction Report</h1>
+                <p class="text-gray-600">User: <span id="print-user"></span></p>
+                <p class="text-gray-600">Generated on: <span id="print-date"></span></p>
+            </div>
+
+            <!-- Print Table -->
+            <table class="w-full border-collapse border border-gray-300">
+                <thead>
+                    <tr class="bg-gray-100">
+                        <th class="border border-gray-300 px-4 py-2 text-left text-sm font-semibold">Date</th>
+                        <th class="border border-gray-300 px-4 py-2 text-left text-sm font-semibold">Type</th>
+                        <th class="border border-gray-300 px-4 py-2 text-left text-sm font-semibold">Category</th>
+                        <th class="border border-gray-300 px-4 py-2 text-left text-sm font-semibold">Person</th>
+                        <th class="border border-gray-300 px-4 py-2 text-left text-sm font-semibold">Description</th>
+                        <th class="border border-gray-300 px-4 py-2 text-left text-sm font-semibold">Currency</th>
+                        <th class="border border-gray-300 px-4 py-2 text-left text-sm font-semibold">Amount</th>
+                    </tr>
+                </thead>
+                <tbody id="print-transactions-body">
+                    <!-- Transactions will be populated here -->
+                </tbody>
+            </table>
+
+            <!-- Print Summary -->
+            <div class="mt-6 border-t-2 border-gray-300 pt-4">
+                <h3 class="text-lg font-bold mb-3">Summary</h3>
+                <div id="print-summary" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- Summary will be populated here -->
+                </div>
+            </div>
+
+            <!-- Print Button -->
+            <div class="mt-6 text-center no-print">
+                <button onclick="window.print()"
+                        class="px-6 py-3 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 mr-3">
+                    🖨️ Print Report
+                </button>
+                <button onclick="closePrintView()"
+                        class="px-6 py-3 bg-gray-500 text-white font-medium rounded-lg hover:bg-gray-600">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Authentication system
+        let currentUser = localStorage.getItem('cashbook-current-user');
+        let isAuthenticated = localStorage.getItem('cashbook-authenticated') === 'true';
+
+        // Check authentication on page load
+        function checkAuth() {
+            if (isAuthenticated && currentUser) {
+                showCashbook();
+            } else {
+                showLogin();
+            }
+        }
+
+        function showLogin() {
+            document.getElementById('login-screen').classList.remove('hidden');
+            document.getElementById('cashbook-app').classList.add('hidden');
+        }
+
+        function showCashbook() {
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('cashbook-app').classList.remove('hidden');
+            document.getElementById('current-user').textContent = currentUser;
+            document.getElementById('current-user-transactions').textContent = currentUser;
+
+            // Load user-specific data
+            loadUserData();
+
+            // Set today's date as default
+            document.getElementById('date').valueAsDate = new Date();
+
+            // Initialize filters
+            initializeFilters();
+
+            // Show dashboard by default
+            showDashboard();
+        }
+
+        function hashPassword(password) {
+            // Simple hash function for demo purposes
+            // In production, use a proper hashing library
+            let hash = 0;
+            for (let i = 0; i < password.length; i++) {
+                const char = password.charCodeAt(i);
+                hash = ((hash << 5) - hash) + char;
+                hash = hash & hash; // Convert to 32-bit integer
+            }
+            return hash.toString();
+        }
+
+        function login(username, password) {
+            const users = JSON.parse(localStorage.getItem('cashbook-users')) || {};
+            const hashedPassword = hashPassword(password);
+
+            // Check if user exists
+            if (users[username]) {
+                // Verify password
+                if (users[username].password === hashedPassword) {
+                    // Login successful
+                    currentUser = username;
+                    isAuthenticated = true;
+                    localStorage.setItem('cashbook-current-user', username);
+                    localStorage.setItem('cashbook-authenticated', 'true');
+                    showCashbook();
+                    hideLoginError();
+                    return true;
+                } else {
+                    // Wrong password
+                    showLoginError();
+                    return false;
+                }
+            } else {
+                // First time user - create account
+                users[username] = {
+                    password: hashedPassword,
+                    created: new Date().toISOString()
+                };
+                localStorage.setItem('cashbook-users', JSON.stringify(users));
+
+                // Auto login
+                currentUser = username;
+                isAuthenticated = true;
+                localStorage.setItem('cashbook-current-user', username);
+                localStorage.setItem('cashbook-authenticated', 'true');
+                showCashbook();
+                hideLoginError();
+                return true;
+            }
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout? Make sure your data is saved.')) {
+                isAuthenticated = false;
+                currentUser = null;
+                localStorage.setItem('cashbook-authenticated', 'false');
+                localStorage.removeItem('cashbook-current-user');
+                showLogin();
+
+                // Clear form
+                document.getElementById('login-form').reset();
+            }
+        }
+
+        function showLoginError() {
+            document.getElementById('login-error').classList.remove('hidden');
+        }
+
+        function hideLoginError() {
+            document.getElementById('login-error').classList.add('hidden');
+        }
+
+        function loadUserData() {
+            // Load user-specific transactions
+            const userTransactions = localStorage.getItem(`cashbook-transactions-${currentUser}`);
+            transactions = userTransactions ? JSON.parse(userTransactions) : [];
+            updateSummary();
+            updateQuickStats();
+            renderTransactions();
+        }
+
+        function saveUserData() {
+            // Save user-specific transactions
+            localStorage.setItem(`cashbook-transactions-${currentUser}`, JSON.stringify(transactions));
+        }
+
+        // Login form event listener
+        document.getElementById('login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('login-username').value.trim();
+            const password = document.getElementById('login-password').value;
+
+            if (username && password) {
+                login(username, password);
+            }
+        });
+
+        let transactions = [];
+
+        // Initialize authentication check on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuth();
+        });
+
+        function formatCurrency(amount, currency = 'USD') {
+            const currencySymbols = {
+                'USD': '$',
+                'MMK': 'Ks',
+                'THB': '฿'
+            };
+
+            // Format number with commas
+            const formattedAmount = new Intl.NumberFormat('en-US', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(amount);
+
+            return `${currencySymbols[currency]}${formattedAmount}`;
+        }
+
+        function updateSummary() {
+            // Group transactions by currency
+            const currencies = ['USD', 'MMK', 'THB'];
+            let summaryHTML = '';
+
+            currencies.forEach(currency => {
+                const currencyTransactions = transactions.filter(t => t.currency === currency);
+
+                if (currencyTransactions.length > 0) {
+                    const totalIncome = currencyTransactions
+                        .filter(t => t.type === 'income')
+                        .reduce((sum, t) => sum + t.amount, 0);
+
+                    const totalExpense = currencyTransactions
+                        .filter(t => t.type === 'expense')
+                        .reduce((sum, t) => sum + t.amount, 0);
+
+                    const balance = totalIncome - totalExpense;
+
+                    summaryHTML += `
+                        <div class="bg-gradient-to-br from-white to-gray-50 rounded-xl shadow-lg p-6 border border-gray-100 mb-4">
+                            <h4 class="text-lg font-bold text-gray-700 text-center mb-4">${currency}</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div class="text-center p-4 bg-green-50 rounded-lg border border-green-200">
+                                    <h3 class="text-green-700 text-xs font-medium mb-1">INCOME</h3>
+                                    <div class="text-xl font-bold text-green-600">${formatCurrency(totalIncome, currency)}</div>
+                                </div>
+                                <div class="text-center p-4 bg-red-50 rounded-lg border border-red-200">
+                                    <h3 class="text-red-700 text-xs font-medium mb-1">EXPENSES</h3>
+                                    <div class="text-xl font-bold text-red-600">${formatCurrency(totalExpense, currency)}</div>
+                                </div>
+                                <div class="text-center p-4 bg-blue-50 rounded-lg border border-blue-200">
+                                    <h3 class="text-blue-700 text-xs font-medium mb-1">BALANCE</h3>
+                                    <div class="text-xl font-bold text-blue-600">${formatCurrency(balance, currency)}</div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+
+            if (summaryHTML === '') {
+                summaryHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-white rounded-xl shadow-lg p-6 text-center border border-gray-100">
+                            <h3 class="text-gray-600 text-sm font-medium mb-2">TOTAL INCOME</h3>
+                            <div class="text-3xl font-bold text-green-600">$0.00</div>
+                        </div>
+                        <div class="bg-white rounded-xl shadow-lg p-6 text-center border border-gray-100">
+                            <h3 class="text-gray-600 text-sm font-medium mb-2">TOTAL EXPENSES</h3>
+                            <div class="text-3xl font-bold text-red-600">$0.00</div>
+                        </div>
+                        <div class="bg-white rounded-xl shadow-lg p-6 text-center border border-gray-100">
+                            <h3 class="text-gray-600 text-sm font-medium mb-2">BALANCE</h3>
+                            <div class="text-3xl font-bold text-blue-600">$0.00</div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            document.getElementById('summary-container').innerHTML = summaryHTML;
+        }
+
+        function renderTransactions() {
+            const tbody = document.getElementById('transactions-body');
+
+            // Apply filters
+            const categoryFilter = document.getElementById('filter-category')?.value || '';
+            const typeFilter = document.getElementById('filter-type')?.value || '';
+
+            let filteredTransactions = transactions;
+
+            if (categoryFilter) {
+                filteredTransactions = filteredTransactions.filter(t => t.category === categoryFilter);
+            }
+
+            if (typeFilter) {
+                filteredTransactions = filteredTransactions.filter(t => t.type === typeFilter);
+            }
+
+            if (filteredTransactions.length === 0) {
+                const message = (categoryFilter || typeFilter) ?
+                    `No transactions found for the selected filters.` :
+                    `No transactions yet. Add your first transaction above!`;
+                tbody.innerHTML = `
+                    <tr class="no-transactions">
+                        <td colspan="8" class="px-6 py-12 text-center text-gray-500 italic">${message}</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = filteredTransactions
+                .sort((a, b) => new Date(b.date) - new Date(a.date))
+                .map((transaction, index) => `
+                    <tr id="row-${transaction.id}" class="hover:bg-gray-50 transition-colors">
+                        <td class="px-6 py-4 text-sm text-gray-900">${new Date(transaction.date).toLocaleDateString()}</td>
+                        <td class="px-6 py-4">
+                            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${transaction.type === 'income' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">
+                                ${transaction.type}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4">
+                            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-gradient-to-r from-blue-100 to-purple-100 text-blue-800">
+                                ${transaction.category || 'Other'}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 text-sm text-gray-900">${transaction.person || 'N/A'}</td>
+                        <td class="px-6 py-4 text-sm text-gray-900">${transaction.description}</td>
+                        <td class="px-6 py-4 text-sm font-medium text-gray-900">${transaction.currency}</td>
+                        <td class="px-6 py-4">
+                            <span class="text-sm font-semibold ${transaction.type === 'income' ? 'text-green-600' : 'text-red-600'}">
+                                ${transaction.type === 'income' ? '+' : '-'}${formatCurrency(transaction.amount, transaction.currency)}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 space-x-2">
+                            <button onclick="editTransaction(${transaction.id})"
+                                    class="px-3 py-1 bg-gray-500 text-white text-xs rounded-md hover:bg-gray-600 transition-colors">
+                                Edit
+                            </button>
+                            <button onclick="deleteTransaction(${transaction.id})"
+                                    class="px-3 py-1 bg-red-500 text-white text-xs rounded-md hover:bg-red-600 transition-colors">
+                                Delete
+                            </button>
+                        </td>
+                    </tr>
+                    <tr id="edit-${transaction.id}" class="edit-form hidden bg-yellow-50">
+                        <td class="px-6 py-4">
+                            <input type="date" id="edit-date-${transaction.id}" value="${transaction.date}"
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        </td>
+                        <td class="px-6 py-4">
+                            <select id="edit-type-${transaction.id}"
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                                <option value="income" ${transaction.type === 'income' ? 'selected' : ''}>Income</option>
+                                <option value="expense" ${transaction.type === 'expense' ? 'selected' : ''}>Expense</option>
+                            </select>
+                        </td>
+                        <td class="px-6 py-4">
+                            <select id="edit-category-${transaction.id}"
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                                <option value="Food & Dining" ${transaction.category === 'Food & Dining' ? 'selected' : ''}>Food & Dining</option>
+                                <option value="Transportation" ${transaction.category === 'Transportation' ? 'selected' : ''}>Transportation</option>
+                                <option value="Shopping" ${transaction.category === 'Shopping' ? 'selected' : ''}>Shopping</option>
+                                <option value="Entertainment" ${transaction.category === 'Entertainment' ? 'selected' : ''}>Entertainment</option>
+                                <option value="Bills & Utilities" ${transaction.category === 'Bills & Utilities' ? 'selected' : ''}>Bills & Utilities</option>
+                                <option value="Healthcare" ${transaction.category === 'Healthcare' ? 'selected' : ''}>Healthcare</option>
+                                <option value="Education" ${transaction.category === 'Education' ? 'selected' : ''}>Education</option>
+                                <option value="Travel" ${transaction.category === 'Travel' ? 'selected' : ''}>Travel</option>
+                                <option value="Salary" ${transaction.category === 'Salary' ? 'selected' : ''}>Salary</option>
+                                <option value="Business" ${transaction.category === 'Business' ? 'selected' : ''}>Business</option>
+                                <option value="Investment" ${transaction.category === 'Investment' ? 'selected' : ''}>Investment</option>
+                                <option value="Gift" ${transaction.category === 'Gift' ? 'selected' : ''}>Gift</option>
+                                <option value="Other" ${transaction.category === 'Other' ? 'selected' : ''}>Other</option>
+                            </select>
+                        </td>
+                        <td class="px-6 py-4">
+                            <input type="text" id="edit-person-${transaction.id}" value="${transaction.person || ''}"
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        </td>
+                        <td class="px-6 py-4">
+                            <input type="text" id="edit-description-${transaction.id}" value="${transaction.description}"
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        </td>
+                        <td class="px-6 py-4">
+                            <select id="edit-currency-${transaction.id}"
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                                <option value="USD" ${transaction.currency === 'USD' ? 'selected' : ''}>USD ($)</option>
+                                <option value="MMK" ${transaction.currency === 'MMK' ? 'selected' : ''}>Myanmar Kyat (Ks)</option>
+                                <option value="THB" ${transaction.currency === 'THB' ? 'selected' : ''}>Thai Baht (฿)</option>
+                            </select>
+                        </td>
+                        <td class="px-6 py-4">
+                            <input type="number" id="edit-amount-${transaction.id}" value="${transaction.amount}" step="0.01" min="0"
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        </td>
+                        <td class="px-6 py-4 space-x-2">
+                            <button onclick="saveEdit(${transaction.id})"
+                                    class="px-3 py-1 bg-green-500 text-white text-xs rounded-md hover:bg-green-600 transition-colors">
+                                Save
+                            </button>
+                            <button onclick="cancelEdit(${transaction.id})"
+                                    class="px-3 py-1 bg-gray-500 text-white text-xs rounded-md hover:bg-gray-600 transition-colors">
+                                Cancel
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+        }
+
+        function saveTransactions() {
+            saveUserData();
+        }
+
+        function addTransaction(date, type, amount, description, currency, category, person) {
+            const transaction = {
+                id: Date.now(),
+                date,
+                type,
+                amount: parseFloat(amount),
+                description,
+                currency,
+                category,
+                person
+            };
+
+            transactions.push(transaction);
+            saveTransactions();
+            updateSummary();
+            updateQuickStats();
+            renderTransactions();
+        }
+
+        function editTransaction(id) {
+            // Hide the display row and show the edit row
+            document.getElementById(`row-${id}`).classList.add('hidden');
+            document.getElementById(`edit-${id}`).classList.remove('hidden');
+        }
+
+        function cancelEdit(id) {
+            // Show the display row and hide the edit row
+            document.getElementById(`row-${id}`).classList.remove('hidden');
+            document.getElementById(`edit-${id}`).classList.add('hidden');
+        }
+
+        function saveEdit(id) {
+            const date = document.getElementById(`edit-date-${id}`).value;
+            const type = document.getElementById(`edit-type-${id}`).value;
+            const category = document.getElementById(`edit-category-${id}`).value;
+            const person = document.getElementById(`edit-person-${id}`).value;
+            const description = document.getElementById(`edit-description-${id}`).value;
+            const currency = document.getElementById(`edit-currency-${id}`).value;
+            const amount = parseFloat(document.getElementById(`edit-amount-${id}`).value);
+
+            if (!date || !type || !category || !person || !description || !currency || !amount) {
+                alert('Please fill in all fields');
+                return;
+            }
+
+            // Find and update the transaction
+            const transactionIndex = transactions.findIndex(t => t.id === id);
+            if (transactionIndex !== -1) {
+                transactions[transactionIndex] = {
+                    ...transactions[transactionIndex],
+                    date,
+                    type,
+                    category,
+                    person,
+                    description,
+                    currency,
+                    amount
+                };
+
+                saveTransactions();
+                updateSummary();
+                renderTransactions();
+            }
+        }
+
+        function deleteTransaction(id) {
+            if (confirm('Are you sure you want to delete this transaction?')) {
+                transactions = transactions.filter(t => t.id !== id);
+                saveTransactions();
+                updateSummary();
+                updateQuickStats();
+                renderTransactions();
+            }
+        }
+
+        function clearFilters() {
+            document.getElementById('filter-category').value = '';
+            document.getElementById('filter-type').value = '';
+            renderTransactions();
+        }
+
+        document.getElementById('transaction-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const date = document.getElementById('date').value;
+            const type = document.getElementById('type').value;
+            const currency = document.getElementById('currency').value;
+            const category = document.getElementById('category').value;
+            const person = document.getElementById('person').value;
+            const amount = document.getElementById('amount').value;
+            const description = document.getElementById('description').value;
+
+            if (!date || !type || !currency || !category || !person || !amount || !description) {
+                alert('Please fill in all fields');
+                return;
+            }
+
+            addTransaction(date, type, amount, description, currency, category, person);
+
+            // Close modal and reset form
+            closeModal();
+        });
+
+        // Modal functions
+        function openModal() {
+            document.getElementById('transaction-modal').classList.remove('hidden');
+            // Set today's date as default when opening modal
+            document.getElementById('date').valueAsDate = new Date();
+            // Focus on first input
+            setTimeout(() => {
+                document.getElementById('date').focus();
+            }, 100);
+        }
+
+        function closeModal() {
+            document.getElementById('transaction-modal').classList.add('hidden');
+            // Reset form
+            document.getElementById('transaction-form').reset();
+        }
+
+        // Close modal when clicking outside
+        document.addEventListener('click', function(event) {
+            const modal = document.getElementById('transaction-modal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        });
+
+        // Close modal with Escape key
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                const modal = document.getElementById('transaction-modal');
+                if (!modal.classList.contains('hidden')) {
+                    closeModal();
+                }
+            }
+        });
+
+        // Navigation functions
+        function showDashboard() {
+            document.getElementById('dashboard-view').classList.remove('hidden');
+            document.getElementById('transaction-view').classList.add('hidden');
+        }
+
+        function showTransactionHistory() {
+            document.getElementById('dashboard-view').classList.add('hidden');
+            document.getElementById('transaction-view').classList.remove('hidden');
+        }
+
+        // Update quick stats
+        function updateQuickStats() {
+            // Total transactions
+            document.getElementById('total-transactions').textContent = transactions.length;
+
+            // This month balance
+            const currentMonth = new Date().getMonth();
+            const currentYear = new Date().getFullYear();
+            const thisMonthTransactions = transactions.filter(t => {
+                const transactionDate = new Date(t.date);
+                return transactionDate.getMonth() === currentMonth && transactionDate.getFullYear() === currentYear;
+            });
+
+            const monthIncome = thisMonthTransactions
+                .filter(t => t.type === 'income')
+                .reduce((sum, t) => sum + t.amount, 0);
+            const monthExpense = thisMonthTransactions
+                .filter(t => t.type === 'expense')
+                .reduce((sum, t) => sum + t.amount, 0);
+            const monthBalance = monthIncome - monthExpense;
+
+            document.getElementById('month-balance').textContent = formatCurrency(monthBalance);
+
+            // Last transaction
+            if (transactions.length > 0) {
+                const lastTransaction = transactions.sort((a, b) => new Date(b.date) - new Date(a.date))[0];
+                const lastDate = new Date(lastTransaction.date).toLocaleDateString();
+                document.getElementById('last-transaction').textContent = `${lastDate} - ${lastTransaction.description}`;
+            } else {
+                document.getElementById('last-transaction').textContent = 'None yet';
+            }
+        }
+
+        // Add event listeners for filters - only when cashbook is shown
+        function initializeFilters() {
+            document.getElementById('filter-category').addEventListener('change', renderTransactions);
+            document.getElementById('filter-type').addEventListener('change', renderTransactions);
+        }
+
+        // Print functions
+        function printTransactions() {
+            // Get current filtered transactions
+            const categoryFilter = document.getElementById('filter-category')?.value || '';
+            const typeFilter = document.getElementById('filter-type')?.value || '';
+
+            let filteredTransactions = transactions;
+
+            if (categoryFilter) {
+                filteredTransactions = filteredTransactions.filter(t => t.category === categoryFilter);
+            }
+
+            if (typeFilter) {
+                filteredTransactions = filteredTransactions.filter(t => t.type === typeFilter);
+            }
+
+            // Show print view
+            document.getElementById('print-view').classList.remove('hidden');
+            document.getElementById('cashbook-app').classList.add('hidden');
+
+            // Set print header info
+            document.getElementById('print-user').textContent = currentUser;
+            document.getElementById('print-date').textContent = new Date().toLocaleDateString();
+
+            // Populate print table
+            const printTbody = document.getElementById('print-transactions-body');
+            if (filteredTransactions.length === 0) {
+                printTbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="border border-gray-300 px-4 py-2 text-center text-gray-500">
+                            No transactions to display
+                        </td>
+                    </tr>
+                `;
+            } else {
+                printTbody.innerHTML = filteredTransactions
+                    .sort((a, b) => new Date(b.date) - new Date(a.date))
+                    .map(transaction => `
+                        <tr>
+                            <td class="border border-gray-300 px-4 py-2 text-sm">${new Date(transaction.date).toLocaleDateString()}</td>
+                            <td class="border border-gray-300 px-4 py-2 text-sm">${transaction.type}</td>
+                            <td class="border border-gray-300 px-4 py-2 text-sm">${transaction.category || 'Other'}</td>
+                            <td class="border border-gray-300 px-4 py-2 text-sm">${transaction.person || 'N/A'}</td>
+                            <td class="border border-gray-300 px-4 py-2 text-sm">${transaction.description}</td>
+                            <td class="border border-gray-300 px-4 py-2 text-sm">${transaction.currency}</td>
+                            <td class="border border-gray-300 px-4 py-2 text-sm ${transaction.type === 'income' ? 'text-green-600' : 'text-red-600'}">
+                                ${transaction.type === 'income' ? '+' : '-'}${formatCurrency(transaction.amount, transaction.currency)}
+                            </td>
+                        </tr>
+                    `).join('');
+            }
+
+            // Populate print summary
+            generatePrintSummary(filteredTransactions);
+        }
+
+        function closePrintView() {
+            document.getElementById('print-view').classList.add('hidden');
+            document.getElementById('cashbook-app').classList.remove('hidden');
+        }
+
+        function generatePrintSummary(transactionList) {
+            const currencies = ['USD', 'MMK', 'THB'];
+            let summaryHTML = '';
+
+            currencies.forEach(currency => {
+                const currencyTransactions = transactionList.filter(t => t.currency === currency);
+
+                if (currencyTransactions.length > 0) {
+                    const totalIncome = currencyTransactions
+                        .filter(t => t.type === 'income')
+                        .reduce((sum, t) => sum + t.amount, 0);
+
+                    const totalExpense = currencyTransactions
+                        .filter(t => t.type === 'expense')
+                        .reduce((sum, t) => sum + t.amount, 0);
+
+                    const balance = totalIncome - totalExpense;
+
+                    summaryHTML += `
+                        <div class="border border-gray-300 p-4 text-center">
+                            <h4 class="font-bold mb-2">${currency}</h4>
+                            <p>Income: <span class="text-green-600">${formatCurrency(totalIncome, currency)}</span></p>
+                            <p>Expenses: <span class="text-red-600">${formatCurrency(totalExpense, currency)}</span></p>
+                            <p>Balance: <span class="font-bold ${balance >= 0 ? 'text-green-600' : 'text-red-600'}">${formatCurrency(balance, currency)}</span></p>
+                        </div>
+                    `;
+                }
+            });
+
+            if (summaryHTML === '') {
+                summaryHTML = '<div class="text-center text-gray-500">No transactions to summarize</div>';
+            }
+
+            document.getElementById('print-summary').innerHTML = summaryHTML;
+        }
+
+        // Initialize the page - but don't auto-load data until authenticated
+        // updateSummary();
+        // renderTransactions();
+    </script>
+</body>
+</html>
