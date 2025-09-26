@@ -218,6 +218,15 @@
                         </select>
                     </div>
 
+                    <div class="space-y-2 min-w-40">
+                        <label for="filter-person" class="block text-sm font-medium text-gray-700">Filter by Person:</label>
+                        <select id="filter-person"
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors">
+                            <option value="">All Persons</option>
+                            <!-- Options will be populated by updatePersonFilter() -->
+                        </select>
+                    </div>
+
                     <button onclick="clearFilters()"
                             class="px-6 py-3 bg-gray-500 text-white font-medium rounded-lg hover:bg-gray-600 focus:ring-2 focus:ring-gray-400 transition-all duration-200">
                         Clear Filters
@@ -325,9 +334,17 @@
 
                         <div class="space-y-2">
                             <label for="person" class="block text-sm font-medium text-gray-700">Person/Sub-Account</label>
-                            <input type="text" id="person" required
-                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
-                                   placeholder="Enter person name or sub-account">
+                            <div class="flex gap-2">
+                                <select id="person" required
+                                        class="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors">
+                                    <option value="">Select Person</option>
+                                    <!-- Options will be populated by updatePersonDropdowns() -->
+                                </select>
+                                <button type="button" onclick="openPersonModal()"
+                                        class="px-4 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 focus:ring-2 focus:ring-green-500 transition-colors whitespace-nowrap">
+                                    + New
+                                </button>
+                            </div>
                         </div>
 
                         <div class="space-y-2">
@@ -420,6 +437,53 @@
                         class="px-6 py-3 bg-gray-500 text-white font-medium rounded-lg hover:bg-gray-600">
                     Close
                 </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Person Management Modal -->
+    <div id="person-modal" class="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md">
+            <!-- Modal Header -->
+            <div class="flex justify-between items-center p-6 border-b border-gray-200">
+                <h2 class="text-xl font-bold text-gray-800">Add New Person</h2>
+                <button onclick="closePersonModal()" class="text-gray-400 hover:text-gray-600 transition-colors">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-6">
+                <form id="person-form" class="space-y-4">
+                    <div class="space-y-2">
+                        <label for="new-person-name" class="block text-sm font-medium text-gray-700">Person/Sub-Account Name</label>
+                        <input type="text" id="new-person-name" required
+                               class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                               placeholder="Enter person or sub-account name">
+                    </div>
+
+                    <!-- Modal Footer -->
+                    <div class="flex justify-end space-x-3 pt-4">
+                        <button type="button" onclick="closePersonModal()"
+                                class="px-4 py-2 bg-gray-500 text-white font-medium rounded-lg hover:bg-gray-600 transition-colors">
+                            Cancel
+                        </button>
+                        <button type="submit"
+                                class="px-4 py-2 bg-green-600 text-white font-medium rounded-lg hover:bg-green-700 transition-colors">
+                            Add Person
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Existing Persons List -->
+                <div class="mt-6 pt-4 border-t border-gray-200">
+                    <h3 class="text-sm font-medium text-gray-700 mb-3">Current Persons:</h3>
+                    <div id="persons-list" class="space-y-2 max-h-32 overflow-y-auto">
+                        <!-- Persons list will be populated here -->
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -539,14 +603,22 @@
             // Load user-specific transactions
             const userTransactions = localStorage.getItem(`cashbook-transactions-${currentUser}`);
             transactions = userTransactions ? JSON.parse(userTransactions) : [];
+
+            // Load user-specific persons
+            const userPersons = localStorage.getItem(`cashbook-persons-${currentUser}`);
+            persons = userPersons ? JSON.parse(userPersons) : [...defaultPersons];
+
             updateSummary();
             updateQuickStats();
             renderTransactions();
+            updatePersonDropdowns();
         }
 
         function saveUserData() {
             // Save user-specific transactions
             localStorage.setItem(`cashbook-transactions-${currentUser}`, JSON.stringify(transactions));
+            // Save user-specific persons
+            localStorage.setItem(`cashbook-persons-${currentUser}`, JSON.stringify(persons));
         }
 
         // Login form event listener
@@ -561,6 +633,18 @@
         });
 
         let transactions = [];
+        let persons = [];
+
+        // Default person list
+        const defaultPersons = [
+            'Self',
+            'Family',
+            'Business',
+            'Emergency Fund',
+            'Savings',
+            'Investment',
+            'Other'
+        ];
 
         // Initialize authentication check on page load
         document.addEventListener('DOMContentLoaded', function() {
@@ -652,6 +736,7 @@
             // Apply filters
             const categoryFilter = document.getElementById('filter-category')?.value || '';
             const typeFilter = document.getElementById('filter-type')?.value || '';
+            const personFilter = document.getElementById('filter-person')?.value || '';
 
             let filteredTransactions = transactions;
 
@@ -663,8 +748,12 @@
                 filteredTransactions = filteredTransactions.filter(t => t.type === typeFilter);
             }
 
+            if (personFilter) {
+                filteredTransactions = filteredTransactions.filter(t => t.person === personFilter);
+            }
+
             if (filteredTransactions.length === 0) {
-                const message = (categoryFilter || typeFilter) ?
+                const message = (categoryFilter || typeFilter || personFilter) ?
                     `No transactions found for the selected filters.` :
                     `No transactions yet. Add your first transaction above!`;
                 tbody.innerHTML = `
@@ -740,8 +829,10 @@
                             </select>
                         </td>
                         <td class="px-6 py-4">
-                            <input type="text" id="edit-person-${transaction.id}" value="${transaction.person || ''}"
-                                   class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                            <select id="edit-person-${transaction.id}"
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-md text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                                <!-- Options will be populated by updatePersonDropdowns() -->
+                            </select>
                         </td>
                         <td class="px-6 py-4">
                             <input type="text" id="edit-description-${transaction.id}" value="${transaction.description}"
@@ -855,6 +946,7 @@
         function clearFilters() {
             document.getElementById('filter-category').value = '';
             document.getElementById('filter-type').value = '';
+            document.getElementById('filter-person').value = '';
             renderTransactions();
         }
 
@@ -963,6 +1055,7 @@
         function initializeFilters() {
             document.getElementById('filter-category').addEventListener('change', renderTransactions);
             document.getElementById('filter-type').addEventListener('change', renderTransactions);
+            document.getElementById('filter-person').addEventListener('change', renderTransactions);
         }
 
         // Print functions
@@ -970,6 +1063,7 @@
             // Get current filtered transactions
             const categoryFilter = document.getElementById('filter-category')?.value || '';
             const typeFilter = document.getElementById('filter-type')?.value || '';
+            const personFilter = document.getElementById('filter-person')?.value || '';
 
             let filteredTransactions = transactions;
 
@@ -979,6 +1073,10 @@
 
             if (typeFilter) {
                 filteredTransactions = filteredTransactions.filter(t => t.type === typeFilter);
+            }
+
+            if (personFilter) {
+                filteredTransactions = filteredTransactions.filter(t => t.person === personFilter);
             }
 
             // Show print view
@@ -1061,6 +1159,110 @@
 
             document.getElementById('print-summary').innerHTML = summaryHTML;
         }
+
+        // Person management functions
+        function updatePersonDropdowns() {
+            // Update main transaction form dropdown
+            const personSelect = document.getElementById('person');
+            if (personSelect) {
+                personSelect.innerHTML = '<option value="">Select Person</option>' +
+                    persons.map(person => `<option value="${person}">${person}</option>`).join('');
+            }
+
+            // Update all edit form dropdowns
+            transactions.forEach(transaction => {
+                const editSelect = document.getElementById(`edit-person-${transaction.id}`);
+                if (editSelect) {
+                    const currentValue = transaction.person;
+                    editSelect.innerHTML = persons.map(person =>
+                        `<option value="${person}" ${person === currentValue ? 'selected' : ''}>${person}</option>`
+                    ).join('');
+                }
+            });
+
+            // Update filter dropdown
+            updatePersonFilter();
+
+            // Update persons list in modal
+            updatePersonsList();
+        }
+
+        function updatePersonFilter() {
+            const filterSelect = document.getElementById('filter-person');
+            if (filterSelect) {
+                const currentValue = filterSelect.value;
+                filterSelect.innerHTML = '<option value="">All Persons</option>' +
+                    persons.map(person => `<option value="${person}" ${person === currentValue ? 'selected' : ''}>${person}</option>`).join('');
+            }
+        }
+
+        function updatePersonsList() {
+            const personsList = document.getElementById('persons-list');
+            if (personsList) {
+                personsList.innerHTML = persons.map((person, index) => `
+                    <div class="flex justify-between items-center py-1 px-2 bg-gray-50 rounded text-sm">
+                        <span>${person}</span>
+                        <button onclick="deletePerson(${index})"
+                                class="text-red-500 hover:text-red-700 text-xs">
+                            Remove
+                        </button>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function openPersonModal() {
+            document.getElementById('person-modal').classList.remove('hidden');
+            updatePersonsList();
+            // Focus on input
+            setTimeout(() => {
+                document.getElementById('new-person-name').focus();
+            }, 100);
+        }
+
+        function closePersonModal() {
+            document.getElementById('person-modal').classList.add('hidden');
+            document.getElementById('person-form').reset();
+        }
+
+        function addPerson(personName) {
+            if (personName && !persons.includes(personName)) {
+                persons.push(personName);
+                saveUserData();
+                updatePersonDropdowns();
+                return true;
+            }
+            return false;
+        }
+
+        function deletePerson(index) {
+            if (confirm(`Are you sure you want to remove "${persons[index]}"?`)) {
+                persons.splice(index, 1);
+                saveUserData();
+                updatePersonDropdowns();
+            }
+        }
+
+        // Person form event listener
+        document.getElementById('person-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const personName = document.getElementById('new-person-name').value.trim();
+
+            if (addPerson(personName)) {
+                document.getElementById('new-person-name').value = '';
+                closePersonModal();
+            } else {
+                alert('Person name is required and must be unique.');
+            }
+        });
+
+        // Close person modal when clicking outside
+        document.addEventListener('click', function(event) {
+            const modal = document.getElementById('person-modal');
+            if (event.target === modal) {
+                closePersonModal();
+            }
+        });
 
         // Initialize the page - but don't auto-load data until authenticated
         // updateSummary();
